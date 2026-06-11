@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pantry to Plate — Halal Recipe Ideas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF6F0;
+    --olive: #4A5D3A;
+    --olive-dark: #3A4A2D;
+    --clay: #C1714A;
+    --clay-light: #F3DFD3;
+    --sage: #E8EDE3;
+    --charcoal: #2B2A28;
+    --muted: #8A8478;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .bismillah {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--olive);
+    letter-spacing: 0.04em;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-family: 'Lora', serif;
+    font-weight: 600;
+    font-size: 2.4rem;
+    color: var(--charcoal);
+    margin-bottom: 0.5rem;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--sage);
+    border-radius: 16px;
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    border: 1.5px solid var(--sage);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    background: var(--cream);
+    color: var(--charcoal);
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--olive);
+  }
+
+  button {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  .add-btn {
+    background: var(--olive);
+    color: #fff;
+    padding: 0 1.4rem;
+    font-size: 1rem;
+  }
+
+  .add-btn:hover {
+    background: var(--olive-dark);
+  }
+
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--clay-light);
+    color: var(--clay);
+    border: 1px solid var(--clay);
+    border-radius: 999px;
+    padding: 0.35rem 0.5rem 0.35rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .pill button.remove {
+    background: none;
+    border: none;
+    color: var(--clay);
+    font-size: 1.1rem;
+    line-height: 1;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .pill button.remove:hover {
+    background: var(--clay);
+    color: #fff;
+  }
+
+  .empty-hint {
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-style: italic;
+    align-self: center;
+  }
+
+  .generate-btn {
+    width: 100%;
+    background: var(--clay);
+    color: #fff;
+    padding: 0.95rem;
+    font-size: 1.05rem;
+    border-radius: 10px;
+  }
+
+  .generate-btn:hover {
+    background: #a85d39;
+  }
+
+  .generate-btn:disabled {
+    background: var(--muted);
+    cursor: not-allowed;
+  }
+
+  /* Recipe output */
+  #output { display: none; }
+  #output.visible { display: block; }
+
+  .recipe-title {
+    font-family: 'Lora', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .recipe-desc {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .servings-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: var(--sage);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .servings-row label {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .servings-row input[type="range"] {
+    flex: 1;
+  }
+
+  .servings-count {
+    font-weight: 600;
+    min-width: 1.5rem;
+    text-align: center;
+  }
+
+  h3.section-label {
+    font-family: 'Lora', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--olive);
+    margin: 1.25rem 0 0.6rem;
+    border-bottom: 1px solid var(--sage);
+    padding-bottom: 0.4rem;
+  }
+
+  .ingredient-list {
+    list-style: none;
+  }
+
+  .ingredient-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.4rem 0;
+    border-bottom: 1px dashed var(--sage);
+    font-size: 0.95rem;
+  }
+
+  .ingredient-list li:last-child { border-bottom: none; }
+
+  .ingredient-list .amt {
+    color: var(--clay);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .steps {
+    counter-reset: step;
+    list-style: none;
+  }
+
+  .steps li {
+    counter-increment: step;
+    display: flex;
+    gap: 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  .steps li::before {
+    content: counter(step);
+    flex-shrink: 0;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    background: var(--olive);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .step-body strong {
+    display: block;
+    font-size: 0.95rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .step-body span {
+    font-size: 0.92rem;
+    color: var(--charcoal);
+  }
+
+  .timer-tag {
+    display: inline-block;
+    margin-top: 0.3rem;
+    font-size: 0.78rem;
+    color: var(--clay);
+    background: var(--clay-light);
+    border-radius: 6px;
+    padding: 0.1rem 0.5rem;
+  }
+
+  .notes {
+    background: var(--sage);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.9rem;
+    color: var(--olive-dark);
+    margin-top: 1.25rem;
+  }
+
+  /* Ribbon footer */
+  .ribbon {
+    text-align: center;
+    margin-top: 2.5rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    position: relative;
+    padding-top: 1.25rem;
+  }
+
+  .ribbon::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 3px;
+    background: var(--clay);
+    border-radius: 3px;
+  }
+
+  .loading {
+    text-align: center;
+    color: var(--muted);
+    font-style: italic;
+    padding: 1rem 0;
+    display: none;
+  }
+  .loading.visible { display: block; }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 1.9rem; }
+    .wrap { padding: 2rem 1rem 4rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="bismillah">In the name of Allah, the Most Gracious, the Most Merciful</div>
+    <h1>Pantry to plate</h1>
+    <p class="subtitle">Tell us what's in your kitchen and we'll suggest a halal-friendly recipe to make with it.</p>
+  </header>
+
+  <div class="card">
+    <div class="input-row">
+      <input type="text" id="ingInput" placeholder="Type an ingredient and press Enter (e.g. chicken)" />
+      <button class="add-btn" id="addBtn">Add</button>
+    </div>
+
+    <div class="pills" id="pills">
+      <span class="empty-hint" id="emptyHint">No ingredients yet — add a few to get started</span>
+    </div>
+
+    <button class="generate-btn" id="genBtn">Generate recipe</button>
+  </div>
+
+  <div class="loading" id="loading">Thinking up something delicious…</div>
+
+  <div class="card" id="output"></div>
+
+  <div class="ribbon">Recipe suggestions are a starting point — please verify ingredient sourcing meets your own halal standards.</div>
+
+</div>
+
+<script>
+  let ingredients = [];
+
+  const pillsEl = document.getElementById('pills');
+  const emptyHint = document.getElementById('emptyHint');
+  const ingInput = document.getElementById('ingInput');
+  const addBtn = document.getElementById('addBtn');
+  const genBtn = document.getElementById('genBtn');
+  const output = document.getElementById('output');
+  const loading = document.getElementById('loading');
+
+  function renderPills() {
+    pillsEl.innerHTML = '';
+    if (ingredients.length === 0) {
+      pillsEl.appendChild(emptyHint);
+      return;
+    }
+    ingredients.forEach((ing, i) => {
+      const pill = document.createElement('span');
+      pill.className = 'pill';
+      pill.innerHTML = `<span>${escapeHtml(ing)}</span>`;
+      const rm = document.createElement('button');
+      rm.className = 'remove';
+      rm.setAttribute('aria-label', `Remove ${ing}`);
+      rm.textContent = '×';
+      rm.onclick = () => { ingredients.splice(i, 1); renderPills(); };
+      pill.appendChild(rm);
+      pillsEl.appendChild(pill);
+    });
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function addIngredient() {
+    const v = ingInput.value.trim();
+    if (v && !ingredients.includes(v.toLowerCase())) {
+      ingredients.push(v.toLowerCase());
+      renderPills();
+    }
+    ingInput.value = '';
+    ingInput.focus();
+  }
+
+  addBtn.addEventListener('click', addIngredient);
+  ingInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addIngredient();
+    }
+  });
+
+  // ---- Local recipe knowledge base ----
+  // A small curated set of halal-friendly recipes, matched by ingredient overlap.
+  const RECIPES = [
+    {
+      title: "Banana peanut butter oat bites",
+      description: "No-bake energy bites — a quick halal snack.",
+      requires: ["banana", "oats", "peanut butter"],
+      bonus: ["honey", "milk", "cinnamon", "chocolate chips"],
+      baseServings: 12,
+      ingredients: [
+        { name: "ripe bananas", amount: 2 },
+        { name: "rolled oats", amount: 1.5, unit: "cup" },
+        { name: "peanut butter", amount: 0.5, unit: "cup" },
+        { name: "honey", amount: 2, unit: "tbsp" },
+        { name: "milk", amount: 2, unit: "tbsp" }
+      ],
+      steps: [
+        { title: "Mash bananas", body: "In a large bowl, mash the bananas until smooth." },
+        { title: "Mix wet ingredients", body: "Add the peanut butter, honey, and milk. Stir until well combined." },
+        { title: "Add oats", body: "Fold in the rolled oats until the mixture is thick and sticky." },
+        { title: "Chill", body: "Cover and refrigerate for at least 30 minutes to firm up.", timer: "30 min" },
+        { title: "Shape and serve", body: "Scoop tablespoon-sized portions and roll into balls. Store in the fridge." }
+      ],
+      notes: "Use halal-certified honey and peanut butter if you'd like extra assurance. A pinch of cinnamon or a few chocolate chips work well too."
+    },
+    {
+      title: "One-pan chicken and rice",
+      description: "A comforting, mild spiced chicken and rice dinner.",
+      requires: ["chicken", "rice"],
+      bonus: ["onion", "garlic", "carrot", "cumin", "broth", "lemon"],
+      baseServings: 4,
+      ingredients: [
+        { name: "chicken thighs or breast", amount: 1, unit: "lb" },
+        { name: "long-grain rice", amount: 1.5, unit: "cup" },
+        { name: "onion, diced", amount: 1 },
+        { name: "garlic cloves, minced", amount: 2 },
+        { name: "chicken broth or water", amount: 2.5, unit: "cup" },
+        { name: "cumin", amount: 1, unit: "tsp" },
+        { name: "olive oil", amount: 2, unit: "tbsp" },
+        { name: "salt", amount: 1, unit: "tsp" }
+      ],
+      steps: [
+        { title: "Sear the chicken", body: "Heat olive oil in a large pan over medium-high heat. Season chicken with salt and cumin, then sear until golden on both sides. Remove and set aside.", timer: "8 min" },
+        { title: "Sauté aromatics", body: "In the same pan, sauté the onion and garlic until softened and fragrant.", timer: "4 min" },
+        { title: "Toast the rice", body: "Add the rice to the pan and stir for a minute to coat in the oil and aromatics." },
+        { title: "Simmer", body: "Pour in the broth, return the chicken to the pan, cover, and simmer until the rice is tender and liquid is absorbed.", timer: "20 min" },
+        { title: "Rest and serve", body: "Remove from heat, let rest for 5 minutes covered, then fluff the rice and serve with a squeeze of lemon if you have it." }
+      ],
+      notes: "Make sure your chicken is from a halal-certified source. Swap broth for water with extra seasoning if needed."
+    },
+    {
+      title: "Spiced lentil soup",
+      description: "A warming, fiber-rich soup that's naturally halal and budget-friendly.",
+      requires: ["lentils"],
+      bonus: ["onion", "garlic", "carrot", "tomato", "cumin", "broth"],
+      baseServings: 4,
+      ingredients: [
+        { name: "red lentils, rinsed", amount: 1, unit: "cup" },
+        { name: "onion, diced", amount: 1 },
+        { name: "garlic cloves, minced", amount: 2 },
+        { name: "carrot, diced", amount: 1 },
+        { name: "diced tomatoes", amount: 1, unit: "cup" },
+        { name: "vegetable broth or water", amount: 4, unit: "cup" },
+        { name: "cumin", amount: 1, unit: "tsp" },
+        { name: "olive oil", amount: 1, unit: "tbsp" },
+        { name: "salt", amount: 1, unit: "tsp" }
+      ],
+      steps: [
+        { title: "Sauté vegetables", body: "Heat olive oil in a pot. Sauté onion, garlic, and carrot until softened.", timer: "5 min" },
+        { title: "Add spices", body: "Stir in the cumin and cook for 30 seconds until fragrant." },
+        { title: "Simmer the soup", body: "Add the lentils, tomatoes, broth, and salt. Bring to a boil, then reduce to a simmer until lentils are tender.", timer: "20 min" },
+        { title: "Blend (optional) and serve", body: "For a smoother texture, blend part of the soup with an immersion blender. Serve hot, with bread if you have it." }
+      ],
+      notes: "This soup is naturally halal and freezes well — make a double batch."
+    },
+    {
+      title: "Honey garlic salmon",
+      description: "A sweet and savory glazed salmon, ready in under 20 minutes.",
+      requires: ["salmon", "honey", "garlic"],
+      bonus: ["soy sauce", "lemon", "ginger", "rice"],
+      baseServings: 2,
+      ingredients: [
+        { name: "salmon fillets", amount: 2 },
+        { name: "honey", amount: 2, unit: "tbsp" },
+        { name: "garlic cloves, minced", amount: 2 },
+        { name: "soy sauce (or salt to taste)", amount: 1, unit: "tbsp" },
+        { name: "olive oil", amount: 1, unit: "tbsp" },
+        { name: "lemon, juiced", amount: 0.5 }
+      ],
+      steps: [
+        { title: "Make the glaze", body: "Whisk together honey, garlic, soy sauce, and lemon juice in a small bowl." },
+        { title: "Sear the salmon", body: "Heat olive oil in a pan over medium-high heat. Place salmon skin-side up and sear until golden.", timer: "4 min" },
+        { title: "Glaze and finish", body: "Flip the salmon, pour the glaze over it, and cook until the salmon is cooked through and the glaze thickens slightly.", timer: "4 min" },
+        { title: "Serve", body: "Spoon extra glaze over the salmon and serve with rice or vegetables." }
+      ],
+      notes: "Check that your soy sauce brand doesn't contain alcohol-based additives if that's a concern; tamari is a good alternative."
+    },
+    {
+      title: "Vegetable and chickpea curry",
+      description: "A hearty, mildly spiced curry built around pantry staples.",
+      requires: ["chickpeas"],
+      bonus: ["onion", "garlic", "ginger", "tomato", "coconut milk", "curry powder", "rice"],
+      baseServings: 4,
+      ingredients: [
+        { name: "canned chickpeas, drained", amount: 2, unit: "cup" },
+        { name: "onion, diced", amount: 1 },
+        { name: "garlic cloves, minced", amount: 2 },
+        { name: "ginger, grated", amount: 1, unit: "tsp" },
+        { name: "diced tomatoes", amount: 1, unit: "cup" },
+        { name: "coconut milk", amount: 1, unit: "cup" },
+        { name: "curry powder", amount: 2, unit: "tsp" },
+        { name: "olive oil", amount: 1, unit: "tbsp" },
+        { name: "salt", amount: 1, unit: "tsp" }
+      ],
+      steps: [
+        { title: "Build the base", body: "Heat oil in a pot. Sauté onion, garlic, and ginger until soft and fragrant.", timer: "5 min" },
+        { title: "Bloom the spices", body: "Stir in the curry powder and cook for 30 seconds." },
+        { title: "Simmer", body: "Add tomatoes, chickpeas, coconut milk, and salt. Simmer until thickened.", timer: "15 min" },
+        { title: "Serve", body: "Serve over rice, with naan or flatbread if available." }
+      ],
+      notes: "This curry is vegetarian and naturally halal — great for batch cooking."
+    },
+    {
+      title: "Simple pancakes",
+      description: "Fluffy breakfast pancakes from basic pantry staples.",
+      requires: ["flour", "milk", "egg"],
+      bonus: ["sugar", "butter", "honey", "vanilla"],
+      baseServings: 4,
+      ingredients: [
+        { name: "all-purpose flour", amount: 1.5, unit: "cup" },
+        { name: "milk", amount: 1.25, unit: "cup" },
+        { name: "egg", amount: 1 },
+        { name: "sugar", amount: 2, unit: "tbsp" },
+        { name: "baking powder", amount: 2, unit: "tsp" },
+        { name: "salt", amount: 0.25, unit: "tsp" },
+        { name: "butter, melted", amount: 2, unit: "tbsp" }
+      ],
+      steps: [
+        { title: "Mix dry ingredients", body: "Whisk together flour, sugar, baking powder, and salt in a bowl." },
+        { title: "Mix wet ingredients", body: "In another bowl, whisk the egg, milk, and melted butter." },
+        { title: "Combine", body: "Pour the wet ingredients into the dry and stir until just combined — a few lumps are fine." },
+        { title: "Cook", body: "Heat a lightly greased pan over medium heat. Pour 1/4 cup batter per pancake and cook until bubbles form, then flip and cook the other side.", timer: "3 min" },
+        { title: "Serve", body: "Stack and serve warm with honey, fruit, or syrup." }
+      ],
+      notes: "Make sure your gelatin-free, halal-certified ingredients are used if using flavored extracts."
+    }
+  ];
+
+  function normalize(list) {
+    return list.map(s => s.toLowerCase());
+  }
+
+  function scoreRecipe(recipe, userIngredients) {
+    const userSet = new Set(userIngredients);
+    let requiredMatches = 0;
+    recipe.requires.forEach(req => {
+      if ([...userSet].some(u => u.includes(req) || req.includes(u))) requiredMatches++;
+    });
+    let bonusMatches = 0;
+    recipe.bonus.forEach(b => {
+      if ([...userSet].some(u => u.includes(b) || b.includes(u))) bonusMatches++;
+    });
+    // Must match at least one required ingredient to be considered
+    if (requiredMatches === 0) return -1;
+    return requiredMatches * 10 + bonusMatches;
+  }
+
+  function pickRecipe(userIngredients) {
+    let best = null;
+    let bestScore = -1;
+    RECIPES.forEach(r => {
+      const score = scoreRecipe(r, userIngredients);
+      if (score > bestScore) {
+        bestScore = score;
+        best = r;
+      }
+    });
+    return bestScore >= 0 ? best : null;
+  }
+
+  let currentRecipe = null;
+  let currentServings = 1;
+
+  function formatAmount(amount, servings, base) {
+    const scaled = amount * (servings / base);
+    const rounded = Math.round(scaled * 100) / 100;
+    // Show as fraction-friendly if close to common fractions
+    if (Number.isInteger(rounded)) return rounded.toString();
+    return rounded.toFixed(2).replace(/\.?0+$/, '');
+  }
+
+  function renderRecipe(recipe, servings) {
+    currentRecipe = recipe;
+    currentServings = servings;
+
+    let html = `<div class="recipe-title">${escapeHtml(recipe.title)}</div>`;
+    html += `<div class="recipe-desc">${escapeHtml(recipe.description)}</div>`;
+
+    html += `<div class="servings-row">
+      <label for="servingsRange">Servings</label>
+      <input type="range" id="servingsRange" min="1" max="${recipe.baseServings * 3}" value="${servings}" />
+      <span class="servings-count" id="servingsCount">${servings}</span>
+    </div>`;
+
+    html += `<h3 class="section-label">Ingredients</h3>`;
+    html += `<ul class="ingredient-list" id="ingList">`;
+    recipe.ingredients.forEach(ing => {
+      const amt = formatAmount(ing.amount, servings, recipe.baseServings);
+      const unit = ing.unit ? ` ${ing.unit}` : '';
+      html += `<li><span>${escapeHtml(ing.name)}</span><span class="amt">${amt}${unit}</span></li>`;
+    });
+    html += `</ul>`;
+
+    html += `<h3 class="section-label">Instructions</h3>`;
+    html += `<ol class="steps">`;
+    recipe.steps.forEach(step => {
+      html += `<li><div class="step-body"><strong>${escapeHtml(step.title)}</strong><span>${escapeHtml(step.body)}</span>`;
+      if (step.timer) html += `<span class="timer-tag">⏱ ${escapeHtml(step.timer)}</span>`;
+      html += `</div></li>`;
+    });
+    html += `</ol>`;
+
+    if (recipe.notes) {
+      html += `<div class="notes">${escapeHtml(recipe.notes)}</div>`;
+    }
+
+    output.innerHTML = html;
+    output.classList.add('visible');
+
+    document.getElementById('servingsRange').addEventListener('input', (e) => {
+      const newServings = parseInt(e.target.value, 10);
+      document.getElementById('servingsCount').textContent = newServings;
+      const list = document.getElementById('ingList');
+      list.innerHTML = '';
+      recipe.ingredients.forEach(ing => {
+        const amt = formatAmount(ing.amount, newServings, recipe.baseServings);
+        const unit = ing.unit ? ` ${ing.unit}` : '';
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${escapeHtml(ing.name)}</span><span class="amt">${amt}${unit}</span>`;
+        list.appendChild(li);
+      });
+    });
+  }
+
+  function renderNoMatch() {
+    output.innerHTML = `
+      <div class="recipe-title">No close match yet</div>
+      <div class="recipe-desc">We couldn't find a recipe in our collection that matches those ingredients well. Try adding a core protein, grain, or staple like chicken, rice, lentils, oats, or eggs.</div>
+    `;
+    output.classList.add('visible');
+  }
+
+  genBtn.addEventListener('click', () => {
+    if (ingredients.length === 0) return;
+
+    loading.classList.add('visible');
+    output.classList.remove('visible');
+    genBtn.disabled = true;
+
+    setTimeout(() => {
+      const recipe = pickRecipe(ingredients);
+      loading.classList.remove('visible');
+      genBtn.disabled = false;
+      if (recipe) {
+        renderRecipe(recipe, recipe.baseServings);
+        output.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        renderNoMatch();
+      }
+    }, 500);
+  });
+
+  renderPills();
+</script>
+</body>
+</html>
